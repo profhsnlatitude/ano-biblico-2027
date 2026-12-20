@@ -1024,11 +1024,12 @@ export default function App() {
           }
         });
       }
-      tokenClientRef.current.requestAccessToken({ prompt: '' });
+      tokenClientRef.current.requestAccessToken({ prompt: 'select_account' });
     } catch (err) {
       console.error('Erro ao iniciar OAuth:', err);
       setSyncMessage('Não foi possível abrir o login do Google.');
     }
+  };
  const handleGoogleDisconnect = () => {
     if (driveToken && window.google?.accounts?.oauth2) {
       try {

@@ -1029,111 +1029,32 @@ export default function App() {
       console.error('Erro ao iniciar OAuth:', err);
       setSyncMessage('Não foi possível abrir o login do Google.');
     }
-  };
-
-  const handleGoogleDisconnect = () => {
+ const handleGoogleDisconnect = () => {
     if (driveToken && window.google?.accounts?.oauth2) {
       try {
         window.google.accounts.oauth2.revoke(driveToken, () => {});
       } catch (_) {}
     }
+
+    // Limpa os dados salvos neste navegador para o próximo usuário
+    try {
+      localStorage.removeItem(LOCAL_STORAGE_KEY);
+    } catch (_) {}
+
+    // Reseta a conexão com o Drive e os dados da sessão na tela
     setDriveToken(null);
     setDriveFileId(null);
     setSyncState('local');
-    notify('Desconectado do Google Drive.');
-  };
-
-  // Exportar / Importar JSON
-  const handleExportJson = () => {
-    const data = {
-      app: 'ano-biblico-2027-latitude25',
-      exportedAt: new Date().toISOString(),
-      readerName,
-      completed,
-      notes
-    };
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `ano-biblico-2027-${readerName || 'backup'}.json`;
-    link.click();
-    URL.revokeObjectURL(url);
-    notify('Backup JSON baixado!');
-  };
-
-  const handleImportJson = (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = async (evt) => {
-      try {
-        const parsed = JSON.parse(evt.target.result);
-        const importedCompleted = parsed.completed || {};
-        const importedNotes = parsed.notes || {};
-        const importedName = parsed.readerName || readerName || 'Leitor(a)';
-
-        setReaderName(importedName);
-        setCompleted(importedCompleted);
-        setNotes(importedNotes);
-        setHasProfile(true);
-        await saveAllData(importedName, importedCompleted, importedNotes);
-        notify('Backup restaurado com sucesso!');
-      } catch (err) {
-        setSyncMessage('Arquivo inválido. Selecione um arquivo .json válido.');
-      } finally {
-        e.target.value = '';
-      }
-    };
-    reader.readAsText(file);
-  };
-
-  // Entrar com nome
-  const handleStartJourney = async (e) => {
-    e.preventDefault();
-    const clean = nameDraft.trim();
-    if (!clean) return;
-    setReaderName(clean);
-    setHasProfile(true);
-    await saveAllData(clean, completed, notes);
-    notify(`Que Deus abençoe sua leitura, ${clean}!`);
-  };
-
-  // Alternar leitura concluída
-  const toggleCompleted = async (dayId) => {
-    const updated = { ...completed };
-    if (updated[dayId]) {
-      delete updated[dayId];
-    } else {
-      updated[dayId] = true;
-    }
-    setCompleted(updated);
-    await saveAllData(readerName, updated, notes);
-    if (updated[dayId]) {
-      notify('Leitura marcada como concluída!');
-    }
-  };
-
-  // Abrir / salvar anotação
-  const openNote = (dayObj) => {
-    setNoteModalDay(dayObj);
-    setNoteText(notes[dayObj.id] || '');
-  };
-
-  const saveNote = async () => {
-    if (!noteModalDay) return;
-    const updatedNotes = { ...notes };
-    if (noteText.trim()) {
-      updatedNotes[noteModalDay.id] = noteText.trim();
-    } else {
-      delete updatedNotes[noteModalDay.id];
-    }
-    setNotes(updatedNotes);
+    setReaderName('');
+    setNameDraft('');
+    setCompleted({});
+    setNotes({});
+    setHasProfile(false);
     setNoteModalDay(null);
-    await saveAllData(readerName, completed, updatedNotes);
-    notify('Reflexão salva!');
-  };
+    setNoteText('');
 
+    notify('Sessão encerrada! Pronto para outro usuário entrar.');
+  };
   // Dia selecionado no painel
   const activeDay = useMemo(
     () => PLAN_DAYS.find((d) => d.id === selectedDayId) || todayDay,

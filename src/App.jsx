@@ -32,7 +32,8 @@ import {
   RefreshCw,
   ShieldCheck,
   AlertCircle,
-  Compass
+  Compass,
+  LogOut
 } from 'lucide-react';
 
 // ============================================================================
@@ -1024,13 +1025,22 @@ export default function App() {
           }
         });
       }
-      tokenClientRef.current.requestAccessToken({ prompt: '' });
+      tokenClientRef.current.requestAccessToken({ prompt: 'select_account' });
     } catch (err) {
       console.error('Erro ao iniciar OAuth:', err);
       setSyncMessage('Não foi possível abrir o login do Google.');
     }
   };
 
+  // Encerra a sessão atual e limpa os dados na tela para permitir troca de conta no mesmo aparelho
+  const handleSignOutSession = () => {
+    if (driveToken && window.google?.accounts?.oauth2?.revoke) {
+      try {
+        window.google.accounts.oauth2.revoke(driveToken, () => {});
+      } catch (err) {
+        console.error('Erro ao revogar token do Google:', err);
+      }
+    }
   const handleGoogleDisconnect = () => {
     if (driveToken && window.google?.accounts?.oauth2) {
       try {
@@ -1040,7 +1050,18 @@ export default function App() {
     setDriveToken(null);
     setDriveFileId(null);
     setSyncState('local');
-    notify('Desconectado do Google Drive.');
+    setLastSyncTime(null);
+    setSyncMessage('');
+    setCompleted({});
+    setNotes({});
+    setReaderName('');
+    setNameDraft('');
+    setHasProfile(false);
+    setShowBackupModal(false);
+    try {
+      localStorage.removeItem(LOCAL_STORAGE_KEY);
+    } catch (_) {}
+    notify('Sessão encerrada. Outra conta pode entrar agora!');
   };
 
   // Exportar / Importar JSON
@@ -1325,6 +1346,17 @@ export default function App() {
               </span>
             </button>
 
+            {driveToken && (
+              <button
+                onClick={handleSignOutSession}
+                className="px-3 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-300/40 text-rose-100 text-xs font-semibold transition flex items-center gap-1.5"
+                title="Sair da conta atual para outro usuário entrar"
+              >
+                <LogOut className="w-4 h-4" />
+                <span className="hidden md:inline">Sair da conta</span>
+              </button>
+            )}
+
             <button
               onClick={() => setDarkMode((v) => !v)}
               className="p-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 transition"
@@ -1348,6 +1380,17 @@ export default function App() {
               <UserCheck className="w-4 h-4" />
               <span className="hidden md:inline">Nome</span>
             </button>
+
+            {driveToken && (
+              <button
+                onClick={handleGoogleDisconnect}
+                className="px-2.5 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-300/35 text-rose-100 transition flex items-center gap-1.5 text-xs font-semibold"
+                title="Sair da conta Google e limpar sessão"
+              >
+                <LogOut className="w-4 h-4" />
+                <span className="hidden sm:inline">Sair da conta</span>
+              </button>
+            )}
           </div>
         </div>
       </header>
@@ -1954,9 +1997,10 @@ export default function App() {
                     </button>
                     <button
                       onClick={handleGoogleDisconnect}
-                      className="py-2.5 px-4 rounded-xl border border-purple-200 dark:border-purple-700 text-sm font-medium hover:bg-purple-50 dark:hover:bg-purple-900/50 transition"
+                      className="py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold transition flex items-center justify-center gap-1.5"
                     >
-                      Sair do Drive
+                      <LogOut className="w-4 h-4" />
+                      Sair da conta
                     </button>
                   </div>
                 )}

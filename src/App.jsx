@@ -1097,6 +1097,57 @@ export default function App() {
     setNoteText('');
     notify('Reflexão salva!');
   };
+  const handleExportJson = () => {
+    const dataToExport = {
+      app: 'ano-biblico-2027-latitude25',
+      plan: 'Michael Coley - Falei com Amor (2027)',
+      readerName,
+      completed,
+      notes,
+      exportedAt: new Date().toISOString()
+    };
+    const blob = new Blob([JSON.stringify(dataToExport, null, 2)], {
+      type: 'application/json'
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'ano-biblico-2027-backup.json';
+    link.click();
+    URL.revokeObjectURL(url);
+    notify('Backup JSON exportado!');
+  };
+
+  const handleImportJson = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      try {
+        const parsed = JSON.parse(event.target?.result || '{}');
+        const nextName = parsed.readerName || readerName || 'Leitor(a)';
+        const nextCompleted =
+          parsed.completed && typeof parsed.completed === 'object'
+            ? { ...completed, ...parsed.completed }
+            : completed;
+        const nextNotes =
+          parsed.notes && typeof parsed.notes === 'object'
+            ? { ...notes, ...parsed.notes }
+            : notes;
+
+        setReaderName(nextName);
+        setCompleted(nextCompleted);
+        setNotes(nextNotes);
+        setHasProfile(true);
+        saveAllData(nextName, nextCompleted, nextNotes);
+        notify('Backup JSON importado com sucesso!');
+      } catch (_) {
+        setSyncMessage('Arquivo JSON inválido ou corrompido.');
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  };
   // Dia selecionado no painel
   const activeDay = useMemo(
     () => PLAN_DAYS.find((d) => d.id === selectedDayId) || todayDay,

@@ -1056,6 +1056,15 @@ export default function App() {
 
     notify('Sessão encerrada! Pronto para outro usuário entrar.');
   };
+  const handleStartJourney = (e) => {
+    e.preventDefault();
+    const cleanName = nameDraft.trim();
+    if (!cleanName) return;
+    setReaderName(cleanName);
+    setHasProfile(true);
+    saveAllData(cleanName, completed, notes);
+    notify(`Bem-vindo(a), ${cleanName}!`);
+  };
   // Dia selecionado no painel
   const activeDay = useMemo(
     () => PLAN_DAYS.find((d) => d.id === selectedDayId) || todayDay,

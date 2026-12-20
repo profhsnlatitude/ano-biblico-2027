@@ -41,7 +41,7 @@ import {
 // quando quiser ativar o login com o Google e salvar no Drive de cada pessoa.
 // Escopo utilizado: https://www.googleapis.com/auth/drive.appdata
 // ============================================================================
-const GOOGLE_CLIENT_ID = 'SEU_CLIENT_ID_AQUI.apps.googleusercontent.com';
+const GOOGLE_CLIENT_ID = '606541633579-pr2ceiia7quh4lqgr0bf7hllvjietc19.apps.googleusercontent.com';
 const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
 const DRIVE_FILE_NAME = 'ano-biblico-2027-progresso.json';
 const LOCAL_STORAGE_KEY = 'latitude25-ano-biblico-2027-v3';

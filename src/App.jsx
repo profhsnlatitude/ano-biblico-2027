@@ -1282,7 +1282,16 @@ export default function App() {
           <span>{toast}</span>
         </div>
       )}
-
+{/* Botão para sair da conta em aparelhos compartilhados */}
+      <div className="max-w-6xl mx-auto px-4 pt-3 flex justify-end">
+        <button
+          type="button"
+          onClick={handleGoogleDisconnect}
+          className="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-purple-900/70 border border-purple-200 dark:border-purple-700 text-purple-900 dark:text-purple-100 hover:bg-purple-100 dark:hover:bg-purple-800 transition"
+        >
+          Sair da conta
+        </button>
+      </div>
       {/* Cabeçalho */}
       <header className="sticky top-0 z-30 bg-gradient-to-r from-purple-900 via-purple-800 to-violet-900 text-white border-b border-purple-700/60 shadow-sm overflow-hidden">
         <LatitudeStyleFrame />

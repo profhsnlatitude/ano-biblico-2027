@@ -1065,6 +1065,38 @@ export default function App() {
     saveAllData(cleanName, completed, notes);
     notify(`Bem-vindo(a), ${cleanName}!`);
   };
+  const toggleCompleted = (dayId) => {
+    const nextCompleted = {
+      ...completed,
+      [dayId]: !completed[dayId]
+    };
+    setCompleted(nextCompleted);
+    saveAllData(readerName, nextCompleted, notes);
+    notify(
+      nextCompleted[dayId] ? 'Leitura marcada como concluída!' : 'Marcação removida.'
+    );
+  };
+
+  const openNote = (dayObj) => {
+    setNoteModalDay(dayObj);
+    setNoteText(notes[dayObj.id] || '');
+  };
+
+  const saveNote = () => {
+    if (!noteModalDay) return;
+    const trimmed = noteText.trim();
+    const nextNotes = { ...notes };
+    if (trimmed) {
+      nextNotes[noteModalDay.id] = noteText;
+    } else {
+      delete nextNotes[noteModalDay.id];
+    }
+    setNotes(nextNotes);
+    saveAllData(readerName, completed, nextNotes);
+    setNoteModalDay(null);
+    setNoteText('');
+    notify('Reflexão salva!');
+  };
   // Dia selecionado no painel
   const activeDay = useMemo(
     () => PLAN_DAYS.find((d) => d.id === selectedDayId) || todayDay,
